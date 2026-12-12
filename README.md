@@ -1,4 +1,4 @@
-Car Rental Counter 
+# Car Rental Counter 
 Cs212 Data Structure, Project 25 , CRN 7193 
 
 ## Build 
