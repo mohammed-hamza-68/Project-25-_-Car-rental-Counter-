@@ -49,6 +49,7 @@ void printcar(car c) {
         << " | Price: " << c.price;
 }
 
+// stack
 record history[maxhistory];
 int top = -1;
 
@@ -107,6 +108,7 @@ void displaystack() {
     cout << "Records: " << top + 1 << "/" << maxhistory << endl;
 }
 
+// queue
 request requests[maxrequests];
 int front = -1, rear = -1;
 
@@ -227,6 +229,7 @@ void displayqueue() {
     cout << "Requests: " << queuesize() << "/" << maxrequests << endl;
 }
 
+// linked lists
 struct listnode {
     car data;
     listnode* next;
@@ -315,6 +318,7 @@ void clearlist() {
     }
 }
 
+// bst
 struct treenode {
     car data;
     treenode* left;
@@ -427,6 +431,7 @@ void cleartree(treenode* node) {
     delete node;
 }
 
+// sorting and search
 void bubblesort(car cars[], int n, int key) {
     for (int i = 0; i < n - 1; i++) {
         for (int j = 0; j < n - i - 1; j++) {
@@ -445,6 +450,9 @@ void bubblesort(car cars[], int n, int key) {
         }
     }
 }
+
+
+
 
 int copycars(car cars[]) {
     int n = 0;
@@ -642,6 +650,7 @@ void returncar(string customer, string plate) {
     }
 }
 
+
 void nextrequest() {
     if (queueempty()) {
         cout << "No waiting requests." << endl;
@@ -660,6 +669,7 @@ void nextrequest() {
     dequeue();
     startrent(node, r.customer, r.plate, r.days);
 }
+
 
 void undo() {
     if (stackempty()) {
@@ -694,6 +704,7 @@ void undo() {
         }
     }
 }
+
 
 void searchcar(string plate) {
     treenode* node = search(root, plate);
@@ -752,7 +763,7 @@ void samplecars() {
     addcar("HHH202", "Nissan", "Sunny", "Sedan", 400, false);
     cout << "Sample cars loaded." << endl;
 }
-
+// the console menue interface 
 void menu() {
     cout << "\n====================================" << endl;
     cout << "       CAR RENTAL COUNTER" << endl;
