@@ -765,9 +765,9 @@ void samplecars() {
 }
 // the console menue interface 
 void menu() {
-    cout << "\n====================================" << endl;
+    cout << "\n**************************************" << endl;
     cout << "       CAR RENTAL COUNTER" << endl;
-    cout << "====================================" << endl;
+    cout << "**************************************" << endl;
     cout << " 1. Add Car" << endl;
     cout << " 2. Remove Car" << endl;
     cout << " 3. Update Car" << endl;
