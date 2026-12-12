@@ -2,484 +2,443 @@
 #include <string>
 using namespace std;
 
-struct Car {
+struct car {
     string plate;
     string brand;
     string model;
     string type;
     double price;
     bool rented;
-    string rentedBy;
-    int rentedDays;
+    string renter;
+    int rentdays;
 };
 
-struct RentalRecord {
+struct record {
     string plate;
-    string customerName;
+    string customer;
     string action;
     int days;
-    double totalCost;
+    double total;
 };
 
-struct RentalRequest {
-    string customerName;
+struct request {
+    string customer;
     string plate;
     int days;
 };
 
-const int MAX_CARS = 100;
-const int MAX_STACK = 20;
-const int MAX_QUEUE = 20;
+const int maxcars = 100;
+const int maxhistory = 20;
+const int maxrequests = 20;
 
-string readLine(string prompt) {
-    string text;
-    cout << prompt;
-    getline(cin, text);
-    return text;
-}
-
-string readText(string prompt) {
-    string text = readLine(prompt);
-    while (cin && text.empty()) {
-        cout << "Enter something.\n";
-        text = readLine(prompt);
-    }
-    return text;
-}
-
-string readPlate(string prompt) {
-    string plate = readText(prompt);
-    for (int i = 0; i < (int)plate.size(); i++) {
-        if (plate[i] >= 'a' && plate[i] <= 'z') {
+string getplate() {
+    string plate;
+    cout << "Plate number: ";
+    cin >> plate;
+    int n = plate.length();
+    for (int i = 0; i < n; i++) {
+        if (plate[i] >= 'a' && plate[i] <= 'z')
             plate[i] = plate[i] - 'a' + 'A';
-        }
     }
     return plate;
 }
 
-// Clear bad input and check for extra characters after a number.
-bool checkNumber() {
-    if (cin.fail()) {
-        if (!cin.eof()) {
-            cin.clear();
-            string junk;
-            getline(cin, junk);
-        }
-        return false;
-    }
-    string rest;
-    if (!cin.eof()) {
-        getline(cin, rest);
-    }
-    for (int i = 0; i < (int)rest.size(); i++) {
-        if (rest[i] != ' ' && rest[i] != '\t') {
-            return false;
-        }
-    }
-    return true;
-}
-
-int readInt(string prompt, int low, int high) {
-    while (cin) {
-        int num = 0;
-        cout << prompt;
-        cin >> num;
-        if (checkNumber() && num >= low && num <= high) {
-            return num;
-        }
-        cout << "Enter a number from " << low << " to " << high << ".\n";
-    }
-    return -1;
-}
-
-double readPrice(string prompt) {
-    while (cin) {
-        double price = 0;
-        cout << prompt;
-        cin >> price;
-        if (checkNumber() && price > 0) {
-            return price;
-        }
-        cout << "Enter a positive price.\n";
-    }
-    return -1;
-}
-
-void printCar(Car c) {
+void printcar(car c) {
     cout << "Plate: " << c.plate << " | Brand: " << c.brand
         << " | Model: " << c.model << " | Type: " << c.type
         << " | Price: " << c.price;
 }
 
-// Stack
-RentalRecord history[MAX_STACK];
-int historyTop = -1;
+record history[maxhistory];
+int top = -1;
 
-bool stackEmpty() {
-    return historyTop == -1;
+bool stackempty() {
+    if (top == -1)
+        return true;
+    else
+        return false;
 }
 
-bool stackFull() {
-    return historyTop == MAX_STACK - 1;
+bool stackfull() {
+    if (top == maxhistory - 1)
+        return true;
+    else
+        return false;
 }
 
-void pushHistory(string plate, string customerName, string action, int days, double totalCost) {
-    if (stackFull()) {
-        cout << "History is full, oldest record removed.\n";
-        for (int i = 0; i < historyTop; i++) {
+void push(string plate, string customer, string action, int days, double total) {
+    if (stackfull()) {
+        cout << "History is full, oldest record removed." << endl;
+        for (int i = 0; i < top; i++) {
             history[i] = history[i + 1];
         }
-        historyTop--;
+        top--;
     }
-    RentalRecord r = { plate, customerName, action, days, totalCost };
-    historyTop++;
-    history[historyTop] = r;
+    top++;
+    history[top].plate = plate;
+    history[top].customer = customer;
+    history[top].action = action;
+    history[top].days = days;
+    history[top].total = total;
 }
 
-void popHistory() {
-    if (!stackEmpty()) {
-        historyTop--;
+void pop() {
+    if (!stackempty()) {
+        top--;
     }
 }
 
-RentalRecord peekHistory() {
-    if (stackEmpty()) {
-        return RentalRecord();
-    }
-    return history[historyTop];
+record peek() {
+    return history[top];
 }
 
-void displayHistory() {
-    if (stackEmpty()) {
-        cout << "History is empty.\n";
+void displaystack() {
+    if (stackempty()) {
+        cout << "History is empty." << endl;
         return;
     }
-    cout << "\n--- Rental History (newest first) ---\n";
-    for (int i = historyTop; i >= 0; i--) {
-        RentalRecord r = history[i];
-        cout << "Plate: " << r.plate << " | Customer: " << r.customerName
+    cout << "\n--- Rental History (newest first) ---" << endl;
+    for (int i = top; i >= 0; i--) {
+        record r = history[i];
+        cout << "Plate: " << r.plate << " | Customer: " << r.customer
             << " | Action: " << r.action << " | Days: " << r.days
-            << " | Total: " << r.totalCost << "\n";
+            << " | Total: " << r.total << endl;
     }
-    cout << "Records: " << historyTop + 1 << "/" << MAX_STACK << "\n";
+    cout << "Records: " << top + 1 << "/" << maxhistory << endl;
 }
 
-// Queue
-RentalRequest requests[MAX_QUEUE];
-int requestCount = 0;
+request requests[maxrequests];
+int front = -1, rear = -1;
 
-bool queueEmpty() {
-    return requestCount == 0;
+bool queueempty() {
+    if (front == -1)
+        return true;
+    else
+        return false;
 }
 
-bool queueFull() {
-    return requestCount == MAX_QUEUE;
+int queuesize() {
+    if (queueempty())
+        return 0;
+    else
+        return rear - front + 1;
 }
 
-bool requestExists(string customerName, string plate) {
-    for (int i = 0; i < requestCount; i++) {
-        if (requests[i].customerName == customerName && requests[i].plate == plate) {
-            return true;
+bool queuefull() {
+    if (queuesize() == maxrequests)
+        return true;
+    else
+        return false;
+}
+
+bool hasrequest(string customer, string plate) {
+    if (!queueempty()) {
+        for (int i = front; i <= rear; i++) {
+            if (requests[i].customer == customer && requests[i].plate == plate)
+                return true;
         }
     }
     return false;
 }
 
-int countRequestsForPlate(string plate) {
+int countwaiting(string plate) {
     int count = 0;
-    for (int i = 0; i < requestCount; i++) {
+    if (!queueempty()) {
+        for (int i = front; i <= rear; i++) {
+            if (requests[i].plate == plate)
+                count++;
+        }
+    }
+    return count;
+}
+
+void enqueue(request r) {
+    if (queuefull()) {
+        cout << "Queue overflow" << endl;
+        return;
+    }
+    if (hasrequest(r.customer, r.plate)) {
+        cout << "This request already exists." << endl;
+        return;
+    }
+    if (rear == maxrequests - 1) {
+        int n = queuesize();
+        for (int i = 0; i < n; i++)
+            requests[i] = requests[front + i];
+        front = 0;
+        rear = n - 1;
+    }
+    if (front == -1)
+        front = 0;
+    rear++;
+    requests[rear] = r;
+    cout << "Request added to the waiting queue." << endl;
+}
+
+void dequeue() {
+    if (queueempty()) {
+        cout << "Queue underflow" << endl;
+        return;
+    }
+    front++;
+    if (front > rear) {
+        front = -1;
+        rear = -1;
+    }
+}
+
+request peekqueue() {
+    return requests[front];
+}
+
+int clearrequests(string plate) {
+    if (queueempty())
+        return 0;
+    int count = 0;
+    int i = front;
+    while (i <= rear) {
         if (requests[i].plate == plate) {
+            for (int j = i; j < rear; j++)
+                requests[j] = requests[j + 1];
+            rear--;
             count++;
         }
+        else
+            i++;
+    }
+    if (front > rear) {
+        front = -1;
+        rear = -1;
     }
     return count;
 }
 
-void enqueueRequest(RentalRequest r) {
-    if (queueFull()) {
-        cout << "Queue overflow: waiting queue is full.\n";
+void displayqueue() {
+    if (queueempty()) {
+        cout << "No waiting requests." << endl;
         return;
     }
-    if (requestExists(r.customerName, r.plate)) {
-        cout << "This request already exists.\n";
-        return;
+    cout << "Waiting Requests" << endl;
+    for (int i = front; i <= rear; i++) {
+        cout << i - front + 1 << ". Customer: " << requests[i].customer
+             << " | Plate: " << requests[i].plate
+             << " | Days: " << requests[i].days << endl;
     }
-    requests[requestCount] = r;
-    requestCount++;
-    cout << "Request added to the waiting queue.\n";
+    cout << "Requests: " << queuesize() << "/" << maxrequests << endl;
 }
 
-void dequeueRequest() {
-    if (queueEmpty()) {
-        return;
-    }
-    for (int i = 0; i < requestCount - 1; i++) {
-        requests[i] = requests[i + 1];
-    }
-    requestCount--;
-}
-
-RentalRequest peekRequest() {
-    if (queueEmpty()) {
-        return RentalRequest();
-    }
-    return requests[0];
-}
-
-int removeRequestsForPlate(string plate) {
-    int removed = 0;
-    int i = 0;
-    while (i < requestCount) {
-        if (requests[i].plate == plate) {
-            for (int j = i; j < requestCount - 1; j++) {
-                requests[j] = requests[j + 1];
-            }
-            requestCount--;
-            removed++;
-        }
-        else {
-            i++;
-        }
-    }
-    return removed;
-}
-
-void displayRequests() {
-    if (queueEmpty()) {
-        cout << "No waiting requests.\n";
-        return;
-    }
-    cout << "\n--- Waiting Requests (front first) ---\n";
-    for (int i = 0; i < requestCount; i++) {
-        RentalRequest r = requests[i];
-        cout << i + 1 << ". Customer: " << r.customerName << " | Plate: " << r.plate
-            << " | Days: " << r.days << "\n";
-    }
-    cout << "Requests: " << requestCount << "/" << MAX_QUEUE << "\n";
-}
-
-// Available cars linked list
-struct CarNode {
-    Car data;
-    CarNode* next;
+struct listnode {
+    car data;
+    listnode* next;
 };
 
-CarNode* head = NULL;
+listnode* head = NULL;
 
-int listSize() {
+int countlist() {
     int count = 0;
-    CarNode* current = head;
-    while (current != NULL) {
+    listnode* temp = head;
+    while (temp != NULL) {
         count++;
-        current = current->next;
+        temp = temp->next;
     }
     return count;
 }
 
-void insertAvailableCar(Car car) {
-    CarNode* newNode = new CarNode;
-    newNode->data = car;
-    newNode->next = NULL;
+void insertlist(car c) {
+    listnode* newnode = new listnode;
+    newnode->data = c;
+    newnode->next = NULL;
     if (head == NULL) {
-        head = newNode;
+        head = newnode;
         return;
     }
-    CarNode* current = head;
-    while (current->next != NULL) {
-        current = current->next;
+    listnode* temp = head;
+    while (temp->next != NULL) {
+        temp = temp->next;
     }
-    current->next = newNode;
+    temp->next = newnode;
 }
 
-CarNode* searchAvailableCar(string plate) {
-    CarNode* current = head;
-    while (current != NULL) {
-        if (current->data.plate == plate) {
-            return current;
+listnode* searchlist(string plate) {
+    listnode* temp = head;
+    while (temp != NULL) {
+        if (temp->data.plate == plate) {
+            return temp;
         }
-        current = current->next;
+        temp = temp->next;
     }
     return NULL;
 }
 
-void deleteAvailableCar(string plate) {
+void deletelist(string plate) {
     if (head == NULL) {
         return;
     }
     if (head->data.plate == plate) {
-        CarNode* temp = head;
+        listnode* temp = head;
         head = head->next;
         delete temp;
         return;
     }
-    CarNode* previous = head;
-    CarNode* current = head->next;
-    while (current != NULL && current->data.plate != plate) {
-        previous = current;
-        current = current->next;
+    listnode* prev = head;
+    listnode* temp = head->next;
+    while (temp != NULL && temp->data.plate != plate) {
+        prev = temp;
+        temp = temp->next;
     }
-    if (current != NULL) {
-        previous->next = current->next;
-        delete current;
+    if (temp != NULL) {
+        prev->next = temp->next;
+        delete temp;
     }
 }
 
-void displayAvailableCars() {
+void displaylist() {
     if (head == NULL) {
-        cout << "No available cars.\n";
+        cout << "No available cars." << endl;
         return;
     }
-    cout << "\n--- Available Cars ---\n";
-    CarNode* current = head;
-    while (current != NULL) {
-        printCar(current->data);
-        cout << "\n";
-        current = current->next;
+    cout << "\n--- Available Cars ---" << endl;
+    listnode* temp = head;
+    while (temp != NULL) {
+        printcar(temp->data);
+        cout << endl;
+        temp = temp->next;
     }
-    cout << "Available cars: " << listSize() << "\n";
+    cout << "Available cars: " << countlist() << endl;
 }
 
-void freeList() {
+void clearlist() {
     while (head != NULL) {
-        CarNode* temp = head;
+        listnode* temp = head;
         head = head->next;
         delete temp;
     }
 }
 
-// BST for all cars
-struct BSTNode {
-    Car data;
-    BSTNode* left;
-    BSTNode* right;
+struct treenode {
+    car data;
+    treenode* left;
+    treenode* right;
 };
 
-BSTNode* root = NULL;
+treenode* root = NULL;
 
-BSTNode* insertBST(BSTNode* node, Car car) {
+treenode* insert(treenode* node, car c) {
     if (node == NULL) {
-        BSTNode* newNode = new BSTNode;
-        newNode->data = car;
-        newNode->left = NULL;
-        newNode->right = NULL;
-        return newNode;
+        treenode* newnode = new treenode;
+        newnode->data = c;
+        newnode->left = NULL;
+        newnode->right = NULL;
+        return newnode;
     }
-    if (car.plate < node->data.plate) {
-        node->left = insertBST(node->left, car);
+    if (c.plate < node->data.plate) {
+        node->left = insert(node->left, c);
     }
-    else if (car.plate > node->data.plate) {
-        node->right = insertBST(node->right, car);
+    else if (c.plate > node->data.plate) {
+        node->right = insert(node->right, c);
     }
     return node;
 }
 
-BSTNode* searchBST(BSTNode* node, string plate) {
-    while (node != NULL) {
-        if (node->data.plate == plate) {
-            return node;
-        }
-        if (plate < node->data.plate) {
-            node = node->left;
-        }
-        else {
-            node = node->right;
-        }
-    }
-    return NULL;
+treenode* search(treenode* root, string plate) {
+    if (root == NULL)
+        return NULL;
+    if (root->data.plate == plate)
+        return root;
+    if (plate < root->data.plate)
+        return search(root->left, plate);
+    else
+        return search(root->right, plate);
 }
 
-BSTNode* deleteBST(BSTNode* node, string plate) {
+treenode* deletenode(treenode* node, string plate) {
     if (node == NULL) {
         return NULL;
     }
     if (plate < node->data.plate) {
-        node->left = deleteBST(node->left, plate);
+        node->left = deletenode(node->left, plate);
     }
     else if (plate > node->data.plate) {
-        node->right = deleteBST(node->right, plate);
+        node->right = deletenode(node->right, plate);
     }
     else {
         if (node->left == NULL) {
-            BSTNode* temp = node->right;
+            treenode* temp = node->right;
             delete node;
             return temp;
         }
         if (node->right == NULL) {
-            BSTNode* temp = node->left;
+            treenode* temp = node->left;
             delete node;
             return temp;
         }
-        BSTNode* successor = node->right;
-        while (successor->left != NULL) {
-            successor = successor->left;
+        treenode* smallest = node->right;
+        while (smallest->left != NULL) {
+            smallest = smallest->left;
         }
-        node->data = successor->data;
-        node->right = deleteBST(node->right, successor->data.plate);
+        node->data = smallest->data;
+        node->right = deletenode(node->right, smallest->data.plate);
     }
     return node;
 }
 
-void printCarWithStatus(Car c) {
-    printCar(c);
+void printstatus(car c) {
+    printcar(c);
     if (c.rented) {
-        cout << " | Rented by " << c.rentedBy << " (" << c.rentedDays << " days)";
+        cout << " | Rented by " << c.renter << " (" << c.rentdays << " days)";
     }
     else {
         cout << " | Available";
     }
-    cout << "\n";
+    cout << endl;
 }
 
-void inorderBST(BSTNode* node) {
+void inorder(treenode* node) {
     if (node == NULL) {
         return;
     }
-    inorderBST(node->left);
-    printCarWithStatus(node->data);
-    inorderBST(node->right);
+    inorder(node->left);
+    printstatus(node->data);
+    inorder(node->right);
 }
 
-void preorderBST(BSTNode* node) {
+void preorder(treenode* node) {
     if (node == NULL) {
         return;
     }
-    printCarWithStatus(node->data);
-    preorderBST(node->left);
-    preorderBST(node->right);
+    printstatus(node->data);
+    preorder(node->left);
+    preorder(node->right);
 }
 
-int countBST(BSTNode* node) {
+int counttree(treenode* node) {
     if (node == NULL) {
         return 0;
     }
-    return 1 + countBST(node->left) + countBST(node->right);
+    return 1 + counttree(node->left) + counttree(node->right);
 }
 
-void freeBST(BSTNode* node) {
+void cleartree(treenode* node) {
     if (node == NULL) {
         return;
     }
-    freeBST(node->left);
-    freeBST(node->right);
+    cleartree(node->left);
+    cleartree(node->right);
     delete node;
 }
 
-// Sorting and searching
-bool carGreater(Car a, Car b, int key) {
-    if (key == 2 && a.model != b.model) {
-        return a.model > b.model;
-    }
-    if (key == 3 && a.price != b.price) {
-        return a.price > b.price;
-    }
-    return a.plate > b.plate;
-}
-
-void bubbleSort(Car cars[], int n, int key) {
+void bubblesort(car cars[], int n, int key) {
     for (int i = 0; i < n - 1; i++) {
         for (int j = 0; j < n - i - 1; j++) {
-            if (carGreater(cars[j], cars[j + 1], key)) {
-                Car temp = cars[j];
+            bool change = false;
+            if (key == 1)
+                change = cars[j].plate > cars[j + 1].plate;
+            else if (key == 2)
+                change = cars[j].model > cars[j + 1].model;
+            else
+                change = cars[j].price > cars[j + 1].price;
+            if (change) {
+                car temp = cars[j];
                 cars[j] = cars[j + 1];
                 cars[j + 1] = temp;
             }
@@ -487,419 +446,433 @@ void bubbleSort(Car cars[], int n, int key) {
     }
 }
 
-int binarySearch(Car cars[], int n, string plate, int& steps) {
-    int low = 0;
-    int high = n - 1;
-    steps = 0;
-    while (low <= high) {
-        int mid = (low + high) / 2;
-        steps++;
-        if (cars[mid].plate == plate) {
-            return mid;
-        }
-        if (plate < cars[mid].plate) {
-            high = mid - 1;
-        }
-        else {
-            low = mid + 1;
-        }
-    }
-    return -1;
-}
-
-int collectAvailableCars(Car cars[]) {
+int copycars(car cars[]) {
     int n = 0;
-    CarNode* current = head;
-    while (current != NULL) {
-        cars[n] = current->data;
+    listnode* temp = head;
+    while (temp != NULL) {
+        cars[n] = temp->data;
         n++;
-        current = current->next;
+        temp = temp->next;
     }
     return n;
 }
 
-void displaySortedAvailableCars() {
+void showsorted() {
     if (head == NULL) {
-        cout << "No available cars to sort.\n";
+        cout << "No available cars to sort." << endl;
         return;
     }
-    int key = readInt("Sort by: 1) Plate  2) Model  3) Price : ", 1, 3);
-    if (key == -1) return;
-    Car cars[MAX_CARS];
-    int n = collectAvailableCars(cars);
-    bubbleSort(cars, n, key);
-    cout << "\n--- Available Cars Sorted (Bubble Sort) ---\n";
+    int key;
+    cout << "Sort by: 1) Plate  2) Model  3) Price: ";
+    if (!(cin >> key)) return;
+    if (key < 1 || key > 3) {
+        cout << "Invalid choice" << endl;
+        return;
+    }
+    car cars[maxcars];
+    int n = copycars(cars);
+    bubblesort(cars, n, key);
+    cout << "\n--- Available Cars Sorted (Bubble Sort) ---" << endl;
     for (int i = 0; i < n; i++) {
         cout << i + 1 << ". ";
-        printCar(cars[i]);
-        cout << "\n";
+        printcar(cars[i]);
+        cout << endl;
     }
 }
 
-void binarySearchAvailableCar() {
-    if (head == NULL) {
-        cout << "No available cars to search.\n";
-        return;
-    }
-    string plate = readPlate("Enter plate number: ");
+void searchavailable() {
+    string plate = getplate();
     if (!cin) return;
-    Car cars[MAX_CARS];
-    int n = collectAvailableCars(cars);
-    bubbleSort(cars, n, 1);
-    int steps = 0;
-    int index = binarySearch(cars, n, plate, steps);
-    if (index == -1) {
-        cout << "Plate " << plate << " is not available (" << steps << " comparisons).\n";
-        return;
+    listnode* temp = searchlist(plate);
+    if (temp == NULL)
+        cout << "Car is not available." << endl;
+    else {
+        cout << "Car found in the linked list:" << endl;
+        printcar(temp->data);
+        cout << endl;
     }
-    cout << "Found at position " << index + 1 << " of " << n
-        << " after " << steps << " comparison(s).\n";
-    printCar(cars[index]);
-    cout << "\n";
 }
 
-void applyRent(BSTNode* node, string customerName, int days) {
-    deleteAvailableCar(node->data.plate);
+void setrented(treenode* node, string customer, int days) {
+    deletelist(node->data.plate);
     node->data.rented = true;
-    node->data.rentedBy = customerName;
-    node->data.rentedDays = days;
+    node->data.renter = customer;
+    node->data.rentdays = days;
 }
 
-void applyReturn(BSTNode* node) {
+void setavailable(treenode* node) {
     node->data.rented = false;
-    node->data.rentedBy = "";
-    node->data.rentedDays = 0;
-    insertAvailableCar(node->data);
+    node->data.renter = "";
+    node->data.rentdays = 0;
+    insertlist(node->data);
 }
 
-bool addCar(string plate, string brand, string model, string type, double price, bool show) {
-    if (countBST(root) >= MAX_CARS) {
-        cout << "The fleet is full.\n";
+bool addcar(string plate, string brand, string model, string type, double price, bool show) {
+    if (counttree(root) >= maxcars) {
+        cout << "The fleet is full." << endl;
         return false;
     }
-    if (searchBST(root, plate) != NULL) {
-        cout << "Plate already exists.\n";
+    if (search(root, plate) != NULL) {
+        cout << "Plate already exists." << endl;
         return false;
     }
-    Car car = { plate, brand, model, type, price, false, "", 0 };
-    root = insertBST(root, car);
-    insertAvailableCar(car);
+    car c;
+    c.plate = plate;
+    c.brand = brand;
+    c.model = model;
+    c.type = type;
+    c.price = price;
+    c.rented = false;
+    c.renter = "";
+    c.rentdays = 0;
+    root = insert(root, c);
+    insertlist(c);
     if (show) {
-        cout << "Car added.\n";
+        cout << "Car added." << endl;
     }
     return true;
 }
 
-void removeCar(string plate) {
-    BSTNode* node = searchBST(root, plate);
+void removecar(string plate) {
+    treenode* node = search(root, plate);
     if (node == NULL) {
-        cout << "Car not found.\n";
+        cout << "Car not found." << endl;
         return;
     }
     if (node->data.rented) {
-        cout << "This car is rented by " << node->data.rentedBy << ", return it first.\n";
+        cout << "This car is rented by " << node->data.renter << ", return it first." << endl;
         return;
     }
-    deleteAvailableCar(plate);
-    root = deleteBST(root, plate);
-    int removed = removeRequestsForPlate(plate);
-    cout << "Car removed.\n";
+    deletelist(plate);
+    root = deletenode(root, plate);
+    int removed = clearrequests(plate);
+    cout << "Car removed." << endl;
     if (removed > 0) {
-        cout << removed << " waiting request(s) for this car were cancelled.\n";
+        cout << removed << " waiting request(s) for this car were cancelled." << endl;
     }
 }
 
-void updateCar(string plate) {
-    BSTNode* node = searchBST(root, plate);
+void editcar(string plate) {
+    treenode* node = search(root, plate);
     if (node == NULL) {
-        cout << "Car not found.\n";
+        cout << "Car not found." << endl;
         return;
     }
-    string brand = readLine("New brand (empty = keep): ");
-    string model = readLine("New model (empty = keep): ");
-    string type = readLine("New type (empty = keep): ");
+    string brand, model, type;
+    cout << "New brand (0 to keep): ";
+    cin >> brand;
+    cout << "New model (0 to keep): ";
+    cin >> model;
+    cout << "New type (0 to keep): ";
+    cin >> type;
     if (!cin) return;
-    if (brand != "") node->data.brand = brand;
-    if (model != "") node->data.model = model;
-    if (type != "") node->data.type = type;
-
+    if (brand != "0") node->data.brand = brand;
+    if (model != "0") node->data.model = model;
+    if (type != "0") node->data.type = type;
     if (node->data.rented) {
-        cout << "Cannot change the price while the car is rented.\n";
+        cout << "Cannot change the price while the car is rented." << endl;
     }
     else {
-        int change = readInt("Change price? (1 = yes, 0 = no): ", 0, 1);
-        if (change == 1) {
-            double price = readPrice("New price: ");
-            if (price > 0) node->data.price = price;
+        double price;
+        cout << "New daily price (0 to keep): ";
+        if (cin >> price) {
+            if (price > 0)
+                node->data.price = price;
+            else if (price < 0)
+                cout << "Invalid price" << endl;
         }
     }
-    CarNode* listNode = searchAvailableCar(plate);
-    if (listNode != NULL) {
-        listNode->data = node->data;
-    }
-    cout << "Car updated.\n";
+    listnode* temp = searchlist(plate);
+    if (temp != NULL)
+        temp->data = node->data;
+    cout << "Car updated." << endl;
 }
 
-void startRental(BSTNode* node, string customerName, string plate, int days) {
+void startrent(treenode* node, string customer, string plate, int days) {
     double cost = node->data.price * days;
-    applyRent(node, customerName, days);
-    pushHistory(plate, customerName, "RENTED", days, cost);
-    cout << "Car rented. " << days << " day(s) x " << node->data.price << " = " << cost << "\n";
+    setrented(node, customer, days);
+    push(plate, customer, "RENTED", days, cost);
+    cout << "Car rented. " << days << " day(s) x " << node->data.price << " = " << cost << endl;
 }
 
-void rentCar(string customerName, string plate, int days) {
-    BSTNode* node = searchBST(root, plate);
+void rent(string customer, string plate, int days) {
+    treenode* node = search(root, plate);
     if (node == NULL) {
-        cout << "Car not found.\n";
+        cout << "Car not found." << endl;
         return;
     }
-    if (node->data.rented && node->data.rentedBy == customerName) {
-        cout << "You already rent this car.\n";
+    if (node->data.rented && node->data.renter == customer) {
+        cout << "You already rent this car." << endl;
         return;
     }
-    if (node->data.rented || countRequestsForPlate(plate) > 0) {
-        cout << "Car is rented or has waiting customers.\n";
-        RentalRequest r = { customerName, plate, days };
-        enqueueRequest(r);
+    if (node->data.rented || countwaiting(plate) > 0) {
+        cout << "Car is rented or has waiting customers." << endl;
+        request r;
+        r.customer = customer;
+        r.plate = plate;
+        r.days = days;
+        enqueue(r);
         return;
     }
-    startRental(node, customerName, plate, days);
+    startrent(node, customer, plate, days);
 }
 
-void returnCar(string customerName, string plate) {
-    BSTNode* node = searchBST(root, plate);
+void returncar(string customer, string plate) {
+    treenode* node = search(root, plate);
     if (node == NULL) {
-        cout << "Car not found.\n";
+        cout << "Car not found." << endl;
         return;
     }
     if (!node->data.rented) {
-        cout << "This car is already available.\n";
+        cout << "This car is already available." << endl;
         return;
     }
-    if (node->data.rentedBy != customerName) {
-        cout << "This car was rented by " << node->data.rentedBy << ", not " << customerName << ".\n";
+    if (node->data.renter != customer) {
+        cout << "This car was rented by " << node->data.renter << ", not " << customer << "." << endl;
         return;
     }
-    int days = node->data.rentedDays;
+    int days = node->data.rentdays;
     double cost = node->data.price * days;
-    applyReturn(node);
-    pushHistory(plate, customerName, "RETURNED", days, cost);
-    cout << "Car returned. Invoice: " << days << " day(s) x " << node->data.price << " = " << cost << "\n";
-    int waiting = countRequestsForPlate(plate);
+    setavailable(node);
+    push(plate, customer, "RETURNED", days, cost);
+    cout << "Car returned. Invoice: " << days << " day(s) x " << node->data.price << " = " << cost << endl;
+    int waiting = countwaiting(plate);
     if (waiting > 0) {
-        cout << waiting << " customer(s) are waiting for this car (use option 6).\n";
+        cout << waiting << " customer(s) are waiting for this car (use option 6)." << endl;
     }
 }
 
-void processNextRequest() {
-    if (queueEmpty()) {
-        cout << "No waiting requests.\n";
+void nextrequest() {
+    if (queueempty()) {
+        cout << "No waiting requests." << endl;
         return;
     }
-    RentalRequest r = peekRequest();
-    BSTNode* node = searchBST(root, r.plate);
+    request r = peekqueue();
+    treenode* node = search(root, r.plate);
     if (node == NULL) {
-        cout << "The requested car does not exist. Request stays in the queue.\n";
+        cout << "The requested car does not exist. Request stays in the queue." << endl;
         return;
     }
     if (node->data.rented) {
-        cout << "The requested car is still rented. Request stays in the queue.\n";
+        cout << "The requested car is still rented. Request stays in the queue." << endl;
         return;
     }
-    dequeueRequest();
-    startRental(node, r.customerName, r.plate, r.days);
+    dequeue();
+    startrent(node, r.customer, r.plate, r.days);
 }
 
-void undoLastAction() {
-    if (stackEmpty()) {
-        cout << "Nothing to undo.\n";
+void undo() {
+    if (stackempty()) {
+        cout << "Nothing to undo." << endl;
         return;
     }
-    RentalRecord r = peekHistory();
-    popHistory();
-    BSTNode* node = searchBST(root, r.plate);
+    record r = peek();
+    treenode* node = search(root, r.plate);
     if (node == NULL) {
-        cout << "The car was removed.\n";
+        pop();
+        cout << "The car was removed." << endl;
         return;
     }
     if (r.action == "RENTED") {
-        if (node->data.rented && node->data.rentedBy == r.customerName) {
-            applyReturn(node);
-            cout << "Rental cancelled.\n";
+        if (node->data.rented && node->data.renter == r.customer) {
+            setavailable(node);
+            pop();
+            cout << "Rental cancelled." << endl;
         }
         else {
-            cout << "Cannot undo this rental.\n";
+            cout << "Cannot undo this rental." << endl;
         }
     }
     else {
         if (!node->data.rented) {
-            applyRent(node, r.customerName, r.days);
-            cout << "Return cancelled.\n";
+            setrented(node, r.customer, r.days);
+            pop();
+            cout << "Return cancelled." << endl;
         }
         else {
-            cout << "Cannot undo this return.\n";
+            cout << "Cannot undo this return." << endl;
         }
     }
 }
 
-void searchCarByPlate(string plate) {
-    BSTNode* node = searchBST(root, plate);
+void searchcar(string plate) {
+    treenode* node = search(root, plate);
     if (node == NULL) {
-        cout << "Car not found.\n";
+        cout << "Car not found." << endl;
         return;
     }
-    cout << "\nCar found in the BST:\n";
-    printCarWithStatus(node->data);
+    cout << "\nCar found in the BST:" << endl;
+    printstatus(node->data);
 }
 
-void peekStatus() {
-    if (!stackEmpty()) {
-        RentalRecord r = peekHistory();
-        cout << "Last action (stack top): " << r.action << " | " << r.plate << " | " << r.customerName << "\n";
+void showfirst() {
+    if (!stackempty()) {
+        record r = peek();
+        cout << "Last action (stack top): " << r.action << " | " << r.plate << " | " << r.customer << endl;
     }
     else {
-        cout << "Last action (stack top): none.\n";
+        cout << "Last action (stack top): none." << endl;
     }
-    if (!queueEmpty()) {
-        RentalRequest q = peekRequest();
-        cout << "Next request (queue front): " << q.customerName << " | " << q.plate << "\n";
+    if (!queueempty()) {
+        request req = peekqueue();
+        cout << "Next request (queue front): " << req.customer << " | " << req.plate << endl;
     }
     else {
-        cout << "Next request (queue front): none.\n";
+        cout << "Next request (queue front): none." << endl;
     }
 }
 
-void displayAllCarsInBST() {
+void showtree() {
     if (root == NULL) {
-        cout << "No cars in the BST.\n";
+        cout << "No cars in the BST." << endl;
         return;
     }
-    cout << "\n--- BST Inorder (sorted by plate) ---\n";
-    inorderBST(root);
-    cout << "\n--- BST Preorder ---\n";
-    preorderBST(root);
+    cout << "\n--- BST Inorder (sorted by plate) ---" << endl;
+    inorder(root);
+    cout << "\n--- BST Preorder ---" << endl;
+    preorder(root);
 }
 
-void displayStatus() {
-    int total = countBST(root);
-    int available = listSize();
-    cout << "\n--- System Status ---\n";
-    cout << "Total cars (BST)         : " << total << "/" << MAX_CARS << "\n";
-    cout << "Available cars (list)    : " << available << "\n";
-    cout << "Rented cars              : " << total - available << "\n";
-    cout << "History records (stack)  : " << historyTop + 1 << "/" << MAX_STACK << "\n";
-    cout << "Waiting requests (queue) : " << requestCount << "/" << MAX_QUEUE << "\n";
+void systemstatus() {
+    int total = counttree(root);
+    int available = countlist();
+    cout << "\n--- System Status ---" << endl;
+    cout << "Total cars (BST)         : " << total << "/" << maxcars << endl;
+    cout << "Available cars (list)    : " << available << endl;
+    cout << "Rented cars              : " << total - available << endl;
+    cout << "History records (stack)  : " << top + 1 << "/" << maxhistory << endl;
+    cout << "Waiting requests (queue) : " << queuesize() << "/" << maxrequests << endl;
 }
 
-void loadSampleData() {
-    addCar("CCC103", "Kia", "Picanto", "Hatchback", 300, false);
-    addCar("AAA101", "Toyota", "Corolla", "Sedan", 450, false);
-    addCar("BBB102", "Hyundai", "Tucson", "SUV", 650, false);
-    addCar("MMM203", "BMW", "X5", "SUV", 1200, false);
-    addCar("HHH202", "Nissan", "Sunny", "Sedan", 400, false);
-    cout << "Sample cars loaded.\n";
+void samplecars() {
+    addcar("CCC103", "Kia", "Picanto", "Hatchback", 300, false);
+    addcar("AAA101", "Toyota", "Corolla", "Sedan", 450, false);
+    addcar("BBB102", "Hyundai", "Tucson", "SUV", 650, false);
+    addcar("MMM203", "BMW", "X5", "SUV", 1200, false);
+    addcar("HHH202", "Nissan", "Sunny", "Sedan", 400, false);
+    cout << "Sample cars loaded." << endl;
 }
 
-void displayMenu() {
-    cout << "\n====================================\n";
-    cout << "       CAR RENTAL COUNTER\n";
-    cout << "====================================\n";
-    cout << " 1. Add Car\n";
-    cout << " 2. Remove Car\n";
-    cout << " 3. Update Car\n";
-    cout << " 4. Rent Car\n";
-    cout << " 5. Return Car\n";
-    cout << " 6. Process Next Waiting Request\n";
-    cout << " 7. Undo Last Rent/Return\n";
-    cout << " 8. Search Car by Plate (BST)\n";
-    cout << " 9. Display Available Cars (Linked List)\n";
-    cout << "10. Display Available Cars Sorted (Bubble Sort)\n";
-    cout << "11. Binary Search Available Car by Plate\n";
-    cout << "12. Display Rental History (Stack)\n";
-    cout << "13. Peek: Last Action / Next Request\n";
-    cout << "14. Display Waiting Requests (Queue)\n";
-    cout << "15. Display All Cars Using BST\n";
-    cout << "16. System Status\n";
-    cout << "17. Load Sample Data\n";
-    cout << " 0. Exit\n";
+void menu() {
+    cout << "\n====================================" << endl;
+    cout << "       CAR RENTAL COUNTER" << endl;
+    cout << "====================================" << endl;
+    cout << " 1. Add Car" << endl;
+    cout << " 2. Remove Car" << endl;
+    cout << " 3. Update Car" << endl;
+    cout << " 4. Rent Car" << endl;
+    cout << " 5. Return Car" << endl;
+    cout << " 6. Process Next Waiting Request" << endl;
+    cout << " 7. Undo Last Rent/Return" << endl;
+    cout << " 8. Search Car by Plate (BST)" << endl;
+    cout << " 9. Display Available Cars (Linked List)" << endl;
+    cout << "10. Display Available Cars Sorted (Bubble Sort)" << endl;
+    cout << "11. Search Available Car by Plate (Linked List)" << endl;
+    cout << "12. Display Rental History (Stack)" << endl;
+    cout << "13. Peek: Last Action / Next Request" << endl;
+    cout << "14. Display Waiting Requests (Queue)" << endl;
+    cout << "15. Display All Cars Using BST" << endl;
+    cout << "16. System Status" << endl;
+    cout << "17. Load Sample Data" << endl;
+    cout << " 0. Exit" << endl;
 }
 
 int main() {
-    int choice = -1;
-    while (cin && choice != 0) {
-        displayMenu();
-        choice = readInt("Enter your choice: ", 0, 17);
-        if (!cin) break;
-
-        if (choice == 1) {
-            string plate = readPlate("Plate number: ");
-            string brand = readText("Brand: ");
-            string model = readText("Model: ");
-            string type = readText("Type: ");
-            double price = readPrice("Daily price: ");
-            if (!cin) break;
-            addCar(plate, brand, model, type, price, true);
+    int choice;
+    string plate, brand, model, type, name;
+    double price;
+    int days;
+    do {
+        menu();
+        cout << "Enter your choice: ";
+        if (!(cin >> choice))
+            break;
+        switch (choice) {
+        case 1:
+            plate = getplate();
+            cout << "Brand: ";
+            cin >> brand;
+            cout << "Model: ";
+            cin >> model;
+            cout << "Type: ";
+            cin >> type;
+            cout << "Daily price: ";
+            if (!(cin >> price)) break;
+            if (price > 0)
+                addcar(plate, brand, model, type, price, true);
+            else
+                cout << "Enter a positive price." << endl;
+            break;
+        case 2:
+            plate = getplate();
+            if (cin) removecar(plate);
+            break;
+        case 3:
+            plate = getplate();
+            if (cin) editcar(plate);
+            break;
+        case 4:
+            cout << "Customer name: ";
+            cin >> name;
+            plate = getplate();
+            cout << "Number of days (1-365): ";
+            if (!(cin >> days)) break;
+            if (days >= 1 && days <= 365)
+                rent(name, plate, days);
+            else
+                cout << "Invalid number of days" << endl;
+            break;
+        case 5:
+            cout << "Customer name: ";
+            cin >> name;
+            plate = getplate();
+            if (cin) returncar(name, plate);
+            break;
+        case 6:
+            nextrequest();
+            break;
+        case 7:
+            undo();
+            break;
+        case 8:
+            plate = getplate();
+            if (cin) searchcar(plate);
+            break;
+        case 9:
+            displaylist();
+            break;
+        case 10:
+            showsorted();
+            break;
+        case 11:
+            searchavailable();
+            break;
+        case 12:
+            displaystack();
+            break;
+        case 13:
+            showfirst();
+            break;
+        case 14:
+            displayqueue();
+            break;
+        case 15:
+            showtree();
+            break;
+        case 16:
+            systemstatus();
+            break;
+        case 17:
+            samplecars();
+            break;
+        case 0:
+            cout << "Goodbye!" << endl;
+            break;
+        default:
+            cout << "Invalid choice" << endl;
         }
-        else if (choice == 2) {
-            removeCar(readPlate("Plate number: "));
-        }
-        else if (choice == 3) {
-            updateCar(readPlate("Plate number: "));
-        }
-        else if (choice == 4) {
-            string name = readText("Customer name: ");
-            string plate = readPlate("Plate number: ");
-            int days = readInt("Number of days (1-365): ", 1, 365);
-            if (!cin) break;
-            rentCar(name, plate, days);
-        }
-        else if (choice == 5) {
-            string name = readText("Customer name: ");
-            string plate = readPlate("Plate number: ");
-            if (!cin) break;
-            returnCar(name, plate);
-        }
-        else if (choice == 6) {
-            processNextRequest();
-        }
-        else if (choice == 7) {
-            undoLastAction();
-        }
-        else if (choice == 8) {
-            searchCarByPlate(readPlate("Plate number: "));
-        }
-        else if (choice == 9) {
-            displayAvailableCars();
-        }
-        else if (choice == 10) {
-            displaySortedAvailableCars();
-        }
-        else if (choice == 11) {
-            binarySearchAvailableCar();
-        }
-        else if (choice == 12) {
-            displayHistory();
-        }
-        else if (choice == 13) {
-            peekStatus();
-        }
-        else if (choice == 14) {
-            displayRequests();
-        }
-        else if (choice == 15) {
-            displayAllCarsInBST();
-        }
-        else if (choice == 16) {
-            displayStatus();
-        }
-        else if (choice == 17) {
-            loadSampleData();
-        }
-        else if (choice == 0) {
-            cout << "Goodbye!\n";
-        }
-    }
-    freeList();
-    freeBST(root);
+    } while (cin && choice != 0);
+    clearlist();
+    cleartree(root);
     return 0;
 }
