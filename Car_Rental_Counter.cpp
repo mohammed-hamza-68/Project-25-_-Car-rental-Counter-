@@ -760,7 +760,7 @@ void samplecars() {
     addcar("AAA101", "Toyota", "Corolla", "Sedan", 450, false);
     addcar("BBB102", "Hyundai", "Tucson", "SUV", 650, false);
     addcar("MMM203", "BMW", "X5", "SUV", 1200, false);
-    addcar("HHH202", "Nissan", "Sunny", "Sedan", 400, false);
+    addcar("GGG202", "peugeot", "406", "Sedan", 700, false);
     cout << "Sample cars loaded." << endl;
 }
 // the console menue interface 
