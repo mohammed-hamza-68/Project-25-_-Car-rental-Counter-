@@ -21,3 +21,4 @@ Linux/Mac:
 ```
 ./rental
 ```
+First Choose (17) TO add Sample Cars 
