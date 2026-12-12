@@ -768,24 +768,24 @@ void menu() {
     cout << "\n**************************************" << endl;
     cout << "       CAR RENTAL COUNTER" << endl;
     cout << "**************************************" << endl;
-    cout << " 1. Add Car" << endl;
-    cout << " 2. Remove Car" << endl;
-    cout << " 3. Update Car" << endl;
-    cout << " 4. Rent Car" << endl;
-    cout << " 5. Return Car" << endl;
-    cout << " 6. Process Next Waiting Request" << endl;
-    cout << " 7. Undo Last Rent/Return" << endl;
-    cout << " 8. Search Car by Plate (BST)" << endl;
-    cout << " 9. Display Available Cars (Linked List)" << endl;
-    cout << "10. Display Available Cars Sorted (Bubble Sort)" << endl;
-    cout << "11. Search Available Car by Plate (Linked List)" << endl;
-    cout << "12. Display Rental History (Stack)" << endl;
-    cout << "13. Peek: Last Action / Next Request" << endl;
-    cout << "14. Display Waiting Requests (Queue)" << endl;
-    cout << "15. Display All Cars Using BST" << endl;
-    cout << "16. System Status" << endl;
-    cout << "17. Load Sample Data" << endl;
-    cout << " 0. Exit" << endl;
+    cout << " (1) Add Car" << endl;
+    cout << " (2) Remove Car" << endl;
+    cout << " (3) Update Car" << endl;
+    cout << " (4) Rent Car" << endl;
+    cout << " (5) Return Car" << endl;
+    cout << " (6) Process Next Waiting Request" << endl;
+    cout << " (7) Undo Last Rent/Return" << endl;
+    cout << " (8) Search Car by Plate (BST)" << endl;
+    cout << " (9) Display Available Cars (Linked List)" << endl;
+    cout << "(10) Display Available Cars Sorted (Bubble Sort)" << endl;
+    cout << "(11) Search Available Car by Plate (Linked List)" << endl;
+    cout << "(12) Display Rental History (Stack)" << endl;
+    cout << "(13) Peek: Last Action / Next Request" << endl;
+    cout << "(14) Display Waiting Requests (Queue)" << endl;
+    cout << "(15) Display All Cars Using BST" << endl;
+    cout << "(16) System Status" << endl;
+    cout << "(17) Load Sample Data" << endl;
+    cout << " (0) Exit" << endl;
 }
 
 int main() {
@@ -795,7 +795,7 @@ int main() {
     int days;
     do {
         menu();
-        cout << "Enter your choice: ";
+        cout << "select your service : ";
         if (!(cin >> choice))
             break;
         switch (choice) {
