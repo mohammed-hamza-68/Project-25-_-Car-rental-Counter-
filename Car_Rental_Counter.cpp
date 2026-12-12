@@ -877,10 +877,10 @@ int main() {
             samplecars();
             break;
         case 0:
-            cout << "Goodbye!" << endl;
+            cout << "Thanks for using our software!" << endl;
             break;
         default:
-            cout << "Invalid choice" << endl;
+            cout << "wrong choice" << endl;
         }
     } while (cin && choice != 0);
     clearlist();
