@@ -105,15 +105,3 @@ try returning it using 5 with the name Omar
 try removing AAA101 using 2
 
 expected: Omar cant return Ali's car and we cant remove it while its rented
-
-### some extra tests
-
-- queue full: rent AAA101 to Ali and make 21 requests for it with different names, only 20 should be saved
-- stack full: rent and return AAA101 11 times, only the last 20 actions should stay in history
-- duplicate request: rent AAA101 to Ali then try renting it to Omar twice, only one waiting request should be added
-
-### what we checked
-
-we have screenshots for loading the sample cars, showing available cars, adding and removing cars, renting GGG202 for 2100, bst search and adding and showing a waiting request
-
-the rest are expected results from our code and still need to be tested
